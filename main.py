@@ -5,25 +5,25 @@ from src.plot import plot_dataset
 def main():
     dataset_name = "Test"
     dataset_params = {
-        'n_points': 100,
-        'n_clusters': 10,
-        'space_size': 200,
+        'n_points': 1000,
+        'n_clusters': 5,
+        'space_size': 500,
         'margin': 30.0,
-        'noise_ratio': 0.05,
-        'cluster_spread': 3.0,
-        'min_cluster_size': 5,
+        'noise_ratio': 0.0,
+        'cluster_spread': 1.0,
+        'min_cluster_size': 10,
         'dirichlet_alpha': 0.5,
         'shuffle': False,
-        'variable_sizes': True,
-        'seed': 2136
+        'variable_sizes': False,
+        'seed': 40
     }
 
     algo_params = {
-        'f': 150,
+        'f': 5000,
         'R': 15.0
     }
 
-    betas = [1, 5, 20]
+    betas = [1, 3, 5, 20]
     prediction_error_rates = [0.0, 0.1, 0.3, 0.5]
 
     print("--- Generating Dataset ---")
