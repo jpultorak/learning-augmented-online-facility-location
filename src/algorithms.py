@@ -2,12 +2,11 @@ import numpy as np
 
 def run_meyerson(points, f):
     facilities = []
-    cost = 0.0
+    service_cost = 0.0
 
     for x in points:
         if not facilities:
             facilities.append(x)
-            cost += f
             continue
 
         distances = np.linalg.norm(np.array(facilities) - x, axis=1)
@@ -16,20 +15,21 @@ def run_meyerson(points, f):
         p = min(1.0, d / f)
         if np.random.rand() < p:
             facilities.append(x)
-            cost += f
         else:
-            cost += d
+            service_cost += d
 
-    return facilities, cost
+    facility_cost = len(facilities) * f
+    total_cost = facility_cost + service_cost
+
+    return facilities, total_cost, facility_cost, service_cost
 
 def run_predictive_meyerson(points, f, beta, predictions, R):
     facilities = []
-    cost = 0.0
+    connection_cost = 0.0
 
     for i, x in enumerate(points):
         if not facilities:
             facilities.append(x)
-            cost += f
             continue
 
         distances = np.linalg.norm(np.array(facilities) - x, axis=1)
@@ -45,8 +45,10 @@ def run_predictive_meyerson(points, f, beta, predictions, R):
 
         if np.random.rand() < p:
             facilities.append(x)
-            cost += f
         else:
-            cost += d
+            connection_cost += d
 
-    return facilities, cost
+    facility_cost = len(facilities) * f
+    total_cost = facility_cost + connection_cost
+
+    return facilities, total_cost, facility_cost, connection_cost

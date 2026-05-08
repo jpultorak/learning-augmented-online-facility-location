@@ -1,32 +1,30 @@
-import os
 from src.data_generation import cluster_dataset
-from src.simulate import simulate
+from src.simulate import simulate, generate_summary
 from src.plot import plot_dataset
 
 def main():
-    os.makedirs('results/plots', exist_ok=True)
-
+    dataset_name = "Test"
     dataset_params = {
-        'n_points': 1000,
+        'n_points': 100,
         'n_clusters': 10,
         'space_size': 200,
         'margin': 30.0,
         'noise_ratio': 0.05,
-        'cluster_spread': 1.5,
-        'min_cluster_size': 15,
+        'cluster_spread': 3.0,
+        'min_cluster_size': 5,
         'dirichlet_alpha': 0.5,
-        'shuffle_clusters': False,
+        'shuffle': False,
         'variable_sizes': True,
-        'seed': 42
+        'seed': 2136
     }
 
     algo_params = {
-        'f': 150.0,
+        'f': 150,
         'R': 15.0
     }
 
     betas = [1, 5, 20]
-    prediction_error_rates = [0.0, 0.5]
+    prediction_error_rates = [0.0, 0.1, 0.3, 0.5]
 
     print("--- Generating Dataset ---")
     points, labels, centers = cluster_dataset(**dataset_params)
@@ -34,27 +32,43 @@ def main():
     print("Plotting dataset... (Close the window to continue simulation)")
     plot_dataset(
         points, labels, centers,
-        title="Sanity Check",
+        title=dataset_name,
     )
 
     print("--- Running Experiments ---")
     df_results = simulate(
-        dataset_name="Sanity Check",
+        dataset_name=dataset_name,
         n_points=dataset_params['n_points'],
         n_clusters=dataset_params['n_clusters'],
         noise_ratio=dataset_params['noise_ratio'],
         cluster_spread=dataset_params['cluster_spread'],
-        shuffle_clusters=dataset_params['shuffle_clusters'],
+        shuffle=dataset_params['shuffle'],
         f=algo_params['f'],
         R=algo_params['R'],
         betas=betas,
         prediction_error_rates=prediction_error_rates,
-        seed=dataset_params['seed']
+        min_cluster_size=dataset_params['min_cluster_size'],
+        seed=dataset_params['seed'],
+        n_runs=50
     )
 
-    print("\n--- Simulation Results ---")
-    display_cols = ['prediction_error', 'beta', 'baseline_cost', 'predictive_cost']
-    print(df_results[display_cols].to_string(index=False))
+    summary_df = generate_summary(df_results, save_path='results/summary_table.csv')
+
+    print(f"\n--- Summary Statistics for {dataset_name} ---")
+
+    display_cols = [
+        'prediction_error',
+        'beta',
+        'base_total_mean',
+        'base_service_cost_mean',
+        'pred_total_mean',
+        'pred_service_cost_mean',
+        'base_n_facility_mean',
+        'pred_n_facility_mean',
+        'improvement_pct'
+    ]
+
+    print(summary_df[display_cols].to_string(index=False))
 
 if __name__ == "__main__":
     main()

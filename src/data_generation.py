@@ -3,7 +3,7 @@ import numpy as np
 
 def cluster_dataset(n_points, n_clusters, space_size=200, margin=30.0,
                      noise_ratio=0.1, cluster_spread=1.0, min_cluster_size=10, dirichlet_alpha=0.5,
-                     shuffle_clusters=False, variable_sizes=True, seed=None):
+                     shuffle=False, variable_sizes=True, seed=None):
     """
     Returns a 2D dataset composed of clusters generated with gaussian distribution, along with labels and centers
     """
@@ -22,7 +22,7 @@ def cluster_dataset(n_points, n_clusters, space_size=200, margin=30.0,
         labels = np.full(n_noise, -1)
 
         # no centers
-        return points, labels, []
+        return points, labels, None
 
     if variable_sizes:
         if n_clustered < n_clusters * min_cluster_size:
@@ -62,7 +62,7 @@ def cluster_dataset(n_points, n_clusters, space_size=200, margin=30.0,
         points = np.insert(points, insert_indices, noise_points, axis=0)
         labels = np.insert(labels, insert_indices, noise_labels)
 
-    if shuffle_clusters:
+    if shuffle:
         shuffle_idx = np.random.permutation(len(points))
         points = points[shuffle_idx]
         labels = labels[shuffle_idx]
