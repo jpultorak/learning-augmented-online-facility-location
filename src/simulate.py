@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from src.data_generation import cluster_dataset, get_predictions
 from src.algorithms import run_meyerson, run_predictive_meyerson
 
@@ -19,11 +20,14 @@ def simulate(dataset_name, n_points, n_clusters, noise_ratio,
             min_cluster_size=min_cluster_size,
             seed=current_seed
         )
+        rng_state = np.random.get_state()
         base_facilities, base_total_cost, base_facility_cost, base_service_cost = run_meyerson(points, f)
 
         for error in prediction_error_rates:
             preds = get_predictions(points, R, error_rate=error)
             for beta in betas:
+                np.random.set_state(rng_state)
+
                 pred_facilities, pred_total_cost, pred_facility_cost, pred_service_cost = run_predictive_meyerson(points, f, beta, preds, R)
 
                 results.append({

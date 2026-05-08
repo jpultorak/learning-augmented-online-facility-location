@@ -7,7 +7,7 @@ def plot_dataset(points, labels, centers=None, title="Dataset Visualization", sa
     noise_mask = (labels == -1)
     if np.any(noise_mask):
         plt.scatter(points[noise_mask, 0], points[noise_mask, 1],
-                    color='lightgrey', s=10, label='Noise', alpha=0.6)
+                    color='grey', s=10, label='Noise', alpha=0.6)
 
     unique_clusters = np.unique(labels[labels != -1])
     cmap = plt.get_cmap('tab10')
@@ -24,9 +24,6 @@ def plot_dataset(points, labels, centers=None, title="Dataset Visualization", sa
     plt.title(title)
     plt.xlabel("X Coordinate")
     plt.ylabel("Y Coordinate")
-
-    if len(unique_clusters) <= 10:
-        plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
 
     plt.tight_layout()
 

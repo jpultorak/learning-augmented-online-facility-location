@@ -2,37 +2,58 @@ from src.data_generation import cluster_dataset
 from src.simulate import simulate, generate_summary
 from src.plot import plot_dataset
 
-def main():
-    dataset_name = "Test"
+def get_dense_params():
+    dataset_name = "Dense"
     dataset_params = {
         'n_points': 1000,
-        'n_clusters': 5,
-        'space_size': 500,
+        'n_clusters': 20,
+        'space_size': 200,
         'margin': 30.0,
-        'noise_ratio': 0.0,
-        'cluster_spread': 1.0,
+        'noise_ratio': 0.1,
+        'cluster_spread': 5.0,
         'min_cluster_size': 10,
         'dirichlet_alpha': 0.5,
-        'shuffle': False,
+        'shuffle': True,
         'variable_sizes': False,
-        'seed': 40
+        'seed': 42
     }
+    return dataset_name, dataset_params
 
+def get_sparse_params():
+    dataset_name = "Sparse"
+    dataset_params = {
+        'n_points': 1000,
+        'n_clusters': 10,
+        'space_size': 200,
+        'margin': 30.0,
+        'noise_ratio': 0.1,
+        'cluster_spread': 2.0,
+        'min_cluster_size': 10,
+        'dirichlet_alpha': 0.5,
+        'shuffle': True,
+        'variable_sizes': False,
+        'seed': 42
+    }
+    return dataset_name, dataset_params
+
+def main():
+    dataset_name, dataset_params = get_dense_params()
     algo_params = {
-        'f': 5000,
+        'f': 1000,
         'R': 15.0
     }
 
     betas = [1, 3, 5, 20]
-    prediction_error_rates = [0.0, 0.1, 0.3, 0.5]
+    prediction_error_rates = [0.0, 0.1, 0.3, 0.5, 1]
 
     print("--- Generating Dataset ---")
     points, labels, centers = cluster_dataset(**dataset_params)
 
-    print("Plotting dataset... (Close the window to continue simulation)")
+    print("Plotting dataset...")
     plot_dataset(
         points, labels, centers,
         title=dataset_name,
+        save_path=f'results/plots/{dataset_name}.pdf'
     )
 
     print("--- Running Experiments ---")
@@ -54,7 +75,7 @@ def main():
 
     summary_df = generate_summary(df_results, save_path='results/summary_table.csv')
 
-    print(f"\n--- Summary Statistics for {dataset_name} ---")
+    print(f"\n--- Summary Statistics for {dataset_name} dataset---")
 
     display_cols = [
         'prediction_error',
