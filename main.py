@@ -1,4 +1,5 @@
 from src.data_generation import cluster_dataset
+from src.plot_results import plot_summary_results
 from src.simulate import simulate, generate_summary
 from src.plot import plot_dataset
 
@@ -15,7 +16,7 @@ def get_dense_params():
         'dirichlet_alpha': 0.5,
         'shuffle': True,
         'variable_sizes': False,
-        'seed': 42
+        'seed': 4242
     }
     return dataset_name, dataset_params
 
@@ -27,6 +28,23 @@ def get_sparse_params():
         'space_size': 200,
         'margin': 30.0,
         'noise_ratio': 0.1,
+        'cluster_spread': 2.0,
+        'min_cluster_size': 10,
+        'dirichlet_alpha': 0.5,
+        'shuffle': True,
+        'variable_sizes': False,
+        'seed': 42
+    }
+    return dataset_name, dataset_params
+
+def get_noisy_params():
+    dataset_name = "Sparse"
+    dataset_params = {
+        'n_points': 1000,
+        'n_clusters': 10,
+        'space_size': 200,
+        'margin': 30.0,
+        'noise_ratio': 1,
         'cluster_spread': 2.0,
         'min_cluster_size': 10,
         'dirichlet_alpha': 0.5,
@@ -74,7 +92,7 @@ def main():
     )
 
     summary_df = generate_summary(df_results, save_path='results/summary_table.csv')
-
+    plot_summary_results(summary_df, dataset_name=dataset_name)
     print(f"\n--- Summary Statistics for {dataset_name} dataset---")
 
     display_cols = [
